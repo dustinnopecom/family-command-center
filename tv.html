@@ -805,7 +805,7 @@ function armFit(panel, vSel, run){
     window.addEventListener('resize', run);
   }
 }
-const CD_FIT = { clocktower: [0.44, 0.07, 0.16, 0.19], rocket: [0.385, 0.37, 0.18, 0.24], scoreboard: [0.56, 0.16, 0.37, 0.44], train: [0.465, 0.33, 0.355, 0.42] };
+const CD_FIT = { clocktower: [0.44, 0.07, 0.16, 0.19], rocket: [0.43, 0.36, 0.155, 0.25], scoreboard: [0.56, 0.16, 0.37, 0.44], train: [0.465, 0.33, 0.355, 0.42] };
 const BD_FIT = { livingroom: [0.535, 0.165, 0.42, 0.485], porch: [0.545, 0.10, 0.36, 0.34], kitchen: [0.465, 0.085, 0.495, 0.515] };
 function fitInner(panel, boxSel, innerSel){
   const box = panel.querySelector(boxSel), inner = panel.querySelector(innerSel);
@@ -1280,7 +1280,7 @@ function renderMusicPanel(){
 function startMusicAnim(){
   const panel = document.querySelector('#panelHost .panel.active');
   if (!panel) return;
-  armFit(panel, '.music-bg', () => { fitVideoBox(panel, '.music-bg', '.music-screen', [0.54, 0.17, 0.35, 0.36]); fitInner(panel, '.music-screen', '.music-inner'); });
+  armFit(panel, '.music-bg', () => { fitVideoBox(panel, '.music-bg', '.music-screen', [0.26, 0.10, 0.585, 0.52]); fitInner(panel, '.music-screen', '.music-inner'); });
 }
 function renderLogoPanel(){
   return '<div class="logo-fs">' +
