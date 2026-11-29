@@ -174,6 +174,8 @@
   .cd-scene-rocket .cd-board { left:63%; top:24.5%; width:23%; height:22%; }
   .cd-scene-scoreboard .cd-board { left:55.5%; top:14.5%; width:33%; height:27%; }
   .cd-scene-train .cd-board { left:46%; top:37%; width:37%; height:29%; }
+  .cd-scene-hourglass .cd-board { left:26%; top:6%; width:67.5%; height:24%; }
+  .cd-scene-hourglass .cd-hero-num { font-size:4.3vmin; } .cd-scene-hourglass .cd-hero-unit { font-size:1.5vmin; } .cd-scene-hourglass .cd-hero-title { font-size:1.6vmin; } .cd-scene-hourglass .cd-sub { font-size:1.45vmin; }
   .cd-scene-train .cd-hero-num { font-size:5vmin; color:#fde68a; text-shadow:0 0 1.2vmin rgba(251,191,36,.8); }
   .cd-scene-train .cd-hero-unit { color:#f87171; }
   .cd-scene-train .cd-hero-title { font-size:1.8vmin; color:#fef3c7; }
@@ -805,7 +807,7 @@ function armFit(panel, vSel, run){
     window.addEventListener('resize', run);
   }
 }
-const CD_FIT = { clocktower: [0.44, 0.07, 0.16, 0.19], rocket: [0.43, 0.36, 0.155, 0.25], scoreboard: [0.56, 0.16, 0.37, 0.44], train: [0.465, 0.33, 0.355, 0.42] };
+const CD_FIT = { clocktower: [0.44, 0.07, 0.16, 0.19], rocket: [0.43, 0.36, 0.155, 0.25], scoreboard: [0.56, 0.16, 0.37, 0.44], train: [0.465, 0.33, 0.355, 0.42], hourglass: [0.26, 0.06, 0.675, 0.24] };
 const BD_FIT = { livingroom: [0.535, 0.165, 0.42, 0.485], porch: [0.545, 0.10, 0.36, 0.34], kitchen: [0.465, 0.085, 0.495, 0.515] };
 function fitInner(panel, boxSel, innerSel){
   const box = panel.querySelector(boxSel), inner = panel.querySelector(innerSel);
@@ -1036,7 +1038,8 @@ const CD_SCENES = [
   { key: 'clocktower', img: 'tv-event-images/panel-countdown-clocktower.webp', video: 'tv-event-images/panel-countdown-clocktower-tv-loop.mp4', poster: 'tv-event-images/panel-countdown-clocktower-anim-poster.webp' },
   { key: 'rocket', img: 'tv-event-images/panel-countdown-rocket.webp', video: 'tv-event-images/panel-countdown-rocket-tv-loop.mp4', poster: 'tv-event-images/panel-countdown-rocket-anim-poster.webp' },
   { key: 'scoreboard', img: 'tv-event-images/panel-countdown-scoreboard.webp', video: 'tv-event-images/panel-countdown-scoreboard-tv-loop.mp4', poster: 'tv-event-images/panel-countdown-scoreboard-anim-poster.webp' },
-  { key: 'train', img: 'tv-event-images/panel-countdown-train-poster.webp', video: 'tv-event-images/panel-countdown-train-tv-loop.mp4', poster: 'tv-event-images/panel-countdown-train-poster.webp' }
+  { key: 'train', img: 'tv-event-images/panel-countdown-train-poster.webp', video: 'tv-event-images/panel-countdown-train-tv-loop.mp4', poster: 'tv-event-images/panel-countdown-train-poster.webp' },
+  { key: 'hourglass', img: 'tv-event-images/panel-countdown-hourglass-poster.webp', video: 'tv-event-images/panel-countdown-hourglass-tv-loop.mp4', poster: 'tv-event-images/panel-countdown-hourglass-poster.webp' }
 ];
 function renderCountdownPanel(){
   const rows = countdowns.map(c => ({ c, target: countdownTarget(c), days: daysUntil(countdownTarget(c)) }))
