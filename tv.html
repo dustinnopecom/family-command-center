@@ -285,8 +285,9 @@
   .music-line { font-size:2.2vmin; font-weight:800; letter-spacing:.1em; color:#fde68a; text-transform:uppercase; margin-top:.8vmin; text-shadow:0 2px 10px rgba(0,0,0,.55); }
   .music-divider { width:52%; border-top:.35vmin solid rgba(255,255,255,.55); margin:1.4vmin 0; }
   .music-now { font-size:1.9vmin; font-weight:700; letter-spacing:.08em; color:#e0f2fe; text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,.55); }
-  .logo-fs { position:relative; flex:1; min-height:62vmin; border-radius:1.6vmin; overflow:hidden; border:1px solid #262633; background:radial-gradient(circle at 50% 42%, #101827 0%, #05070d 62%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.4vmin; padding:2vmin 0 3.5vmin; box-sizing:border-box; }
-  .logo-fs video { width:40vmin; height:40vmin; object-fit:cover; border-radius:50%; display:block; }
+  .logo-fs { position:relative; flex:1; min-height:62vmin; border-radius:1.6vmin; overflow:hidden; border:1px solid #262633; background:#05070d; }
+  .logo-fs .logo-fill { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; filter:blur(26px) brightness(.5); transform:scale(1.12); }
+  .logo-fs video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
   .logo-kicker { font-size:2.2vmin; font-weight:800; letter-spacing:.5em; color:#e2e8f0; text-transform:uppercase; }
   .logo-name { font-size:4.6vmin; font-weight:900; letter-spacing:.14em; text-transform:uppercase; color:#38bdf8; text-shadow:0 0 18px rgba(56,189,248,.45); }
   .logo-name .g { color:#ef4444; text-shadow:0 0 18px rgba(239,68,68,.55); }
@@ -807,7 +808,7 @@ function armFit(panel, vSel, run){
     window.addEventListener('resize', run);
   }
 }
-const CD_FIT = { clocktower: [0.44, 0.07, 0.16, 0.19], rocket: [0.43, 0.36, 0.155, 0.25], scoreboard: [0.56, 0.16, 0.37, 0.44], train: [0.465, 0.33, 0.355, 0.42], hourglass: [0.26, 0.06, 0.675, 0.24] };
+const CD_FIT = { clocktower: [0.44, 0.07, 0.16, 0.19], rocket: [0.43, 0.36, 0.155, 0.25], scoreboard: [0.56, 0.16, 0.37, 0.44], train: [0.465, 0.325, 0.355, 0.39], hourglass: [0.26, 0.06, 0.675, 0.24] };
 const BD_FIT = { livingroom: [0.535, 0.165, 0.42, 0.485], porch: [0.545, 0.10, 0.36, 0.34], kitchen: [0.465, 0.085, 0.495, 0.515] };
 function fitInner(panel, boxSel, innerSel){
   const box = panel.querySelector(boxSel), inner = panel.querySelector(innerSel);
@@ -1287,10 +1288,8 @@ function startMusicAnim(){
 }
 function renderLogoPanel(){
   return '<div class="logo-fs">' +
-    '<video autoplay muted loop playsinline preload="metadata" poster="tv-event-images/gatlin-tv-logo-poster.webp"><source src="tv-event-images/gatlin-tv-logo-tv-loop.mp4" type="video/mp4"></video>' +
-    '<div class="logo-kicker logo-anim">You are watching</div>' +
-    '<div class="logo-name logo-anim d1"><span class="g">G</span>atlin TV Network</div>' +
-    '<div class="logo-sub logo-anim d2">Lockport, Louisiana</div></div>';
+    '<img class="logo-fill" src="tv-event-images/gatlin-tv-logo-v2-poster.webp" alt="">' +
+    '<video autoplay muted loop playsinline preload="metadata" poster="tv-event-images/gatlin-tv-logo-v2-poster.webp"><source src="tv-event-images/gatlin-tv-logo-v2-tv-loop.mp4" type="video/mp4"></video></div>';
 }
 function startLogoAnim(){
   const panel = document.querySelector('#panelHost .panel.active');
