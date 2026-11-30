@@ -286,6 +286,9 @@
   .music-divider { width:52%; border-top:.35vmin solid rgba(255,255,255,.55); margin:1.4vmin 0; }
   .music-now { font-size:1.9vmin; font-weight:700; letter-spacing:.08em; color:#e0f2fe; text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,.55); }
   .logo-fs { position:relative; flex:1; min-height:62vmin; border-radius:1.6vmin; overflow:hidden; border:1px solid #262633; background:#05070d; }
+  @media (orientation: portrait) {
+    .today-fs, .cd-fs, .bd-fs, .wx-fs, .news-fs, .music-fs, .logo-fs { flex:none; width:100%; aspect-ratio:16/9; min-height:0; }
+  }
   .logo-fs .logo-fill { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; filter:blur(26px) brightness(.5); transform:scale(1.12); }
   .logo-fs video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
   .logo-kicker { font-size:2.2vmin; font-weight:800; letter-spacing:.5em; color:#e2e8f0; text-transform:uppercase; }
@@ -890,7 +893,7 @@ function renderTodayPanel(){
    meetings animate per Dustin's Nov 21 call) member-color cards. Unmatched events are
    plain too until a loop is made for them. */
 const EVENT_MEDIA = [
-  { keys: ['music release', 'release day', 'album release', 'single release', 'song drop', 'new song', 'dustinnope music'], video: 'tv-event-images/music-release-awards-tv-loop.mp4', poster: 'tv-event-images/music-release-awards-poster.webp' },
+  { keys: ['music release', 'release day', 'album release', 'single release', 'song drop', 'new song', 'dustinnope music'], video: 'tv-event-images/music-release-awards-v2-tv-loop.mp4', poster: 'tv-event-images/music-release-awards-v2-poster.webp' },
   { keys: ['hurricane', 'tropical storm', 'tropical depression', 'storm prep', 'hurricane prep', 'evacuation', 'evacuate', 'landfall'], video: 'tv-event-images/hurricane-prep-tv-loop.mp4', poster: 'tv-event-images/hurricane-prep-tv-loop-poster.webp' },
   { keys: ['the pitt', 'medical drama', 'hospital drama', 'medical premiere'], video: 'tv-event-images/premiere-medical-tv-loop.mp4', poster: 'tv-event-images/premiere-medical-poster.webp' },
   { keys: ['house of the dragon', 'house of dragons', 'dragon premiere', 'fantasy premiere', 'premiere', 'season premiere', 'series premiere', 'new episode', 'watch party'], video: 'tv-event-images/premiere-dragon-tv-loop.mp4', poster: 'tv-event-images/premiere-dragon-poster.webp' },
