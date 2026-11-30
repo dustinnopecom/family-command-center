@@ -290,6 +290,7 @@
     .today-fs, .cd-fs, .bd-fs, .wx-fs, .news-fs, .music-fs, .logo-fs { flex:none; width:100%; aspect-ratio:16/9; min-height:0; }
   }
   .logo-fs .logo-fill { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; filter:blur(26px) brightness(.5); transform:scale(1.12); }
+  .mq-fill, .cd-fill, .bd-fill, .music-fill, .logo-fill { display:none; }
   .logo-fs video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center top; display:block; }
   .logo-kicker { font-size:2.2vmin; font-weight:800; letter-spacing:.5em; color:#e2e8f0; text-transform:uppercase; }
   .logo-name { font-size:4.6vmin; font-weight:900; letter-spacing:.14em; text-transform:uppercase; color:#38bdf8; text-shadow:0 0 18px rgba(56,189,248,.45); }
@@ -646,7 +647,7 @@ function renderWeeklyPlannerPanel(){
     if (media){
       const mem = MEMBERS[mediaEvt.who] || MEMBERS.family;
       const more = evs.length > 1 ? ' • +' + (evs.length - 1) + ' more' : '';
-      body = '<video autoplay muted loop playsinline preload="auto" poster="' + media.poster + '" src="' + media.video + '"></video><div class="wp-cshade"></div>' +
+      body = '<video autoplay muted loop playsinline preload="none" poster="' + media.poster + '" src="' + media.video + '"></video><div class="wp-cshade"></div>' +
         (i === 0 ? '<span class="wp-today">TODAY</span>' : '') +
         '<div class="wp-cevt"><div class="what">' + esc(mediaEvt.title) + '</div><div class="when">' + esc(mem.label) + more + '</div></div>';
     } else if (first){
@@ -657,7 +658,7 @@ function renderWeeklyPlannerPanel(){
         '<div class="what">' + esc(first.title) + '</div><div class="when">' + esc(mem.label) + more + '</div></div>';
     } else {
       const amb = WP_AMBIENTS[Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000) % WP_AMBIENTS.length];
-      body = '<video autoplay muted loop playsinline preload="auto" poster="' + amb.poster + '" src="' + amb.video + '"></video>' + (amb.bare ? '' : '<div class="wp-cshade"></div>') +
+      body = '<video autoplay muted loop playsinline preload="none" poster="' + amb.poster + '" src="' + amb.video + '"></video>' + (amb.bare ? '' : '<div class="wp-cshade"></div>') +
         (i === 0 ? '<span class="wp-today">TODAY</span>' : '') +
         (amb.bare ? '' : '<div class="wp-cevt"><div class="what">Nothing\'s planned</div></div>');
     }
@@ -951,7 +952,7 @@ function renderEventPicturesPanel(){
     const media = eventMediaFor(r.e.title);
     if (media){
       return '<div class="ep-card">' +
-        '<video autoplay muted loop playsinline preload="auto" poster="' + media.poster + '" src="' + media.video + '"></video>' +
+        '<video autoplay muted loop playsinline preload="none" poster="' + media.poster + '" src="' + media.video + '"></video>' +
         '<div class="ep-shade"></div><div class="ep-txt">' +
         '<div class="ep-when">' + esc(when) + '</div>' +
         '<div class="ep-what">' + esc(r.e.title) + '</div>' +
@@ -1014,7 +1015,7 @@ function renderChristmasCountdownPanel(){
   const sub = daysLeft > 1 ? 'DAYS TIL CHRISTMAS' : daysLeft === 1 ? 'DAY TIL CHRISTMAS' : 'MERRY CHRISTMAS!';
   return '<div class="panel-title">🎄 Christmas <span class="accent">Countdown</span></div>' +
     '<div class="xmas-wrap">' +
-    '<video autoplay muted loop playsinline preload="auto" poster="' + style.poster + '" src="' + style.video + '"></video>' +
+    '<video autoplay muted loop playsinline preload="none" poster="' + style.poster + '" src="' + style.video + '"></video>' +
     '<div class="xmas-shade"></div>' +
     '<div class="xmas-top"><div class="xmas-big">' + big + '</div><div class="xmas-sub">' + sub + '</div></div>' +
     '<div class="xmas-bottom"><span class="xmas-style">' + style.name + ' — DAY ' + day + ' OF 25</span>' +
@@ -1394,10 +1395,11 @@ setInterval(() => {
 renderAll();
 renderTicker();
 loadWeather(); loadNews(); tickClock();
-setInterval(tickClock, 1000);
+setInterval(tickClock, 10000);
 setInterval(loadWeather, 15 * 60 * 1000);
 setInterval(loadNews, 15 * 60 * 1000);
-setInterval(renderAll, 5 * 60 * 1000); /* pick up date rollovers */
+let lastRenderDate = todayStr();
+setInterval(() => { if (todayStr() !== lastRenderDate){ lastRenderDate = todayStr(); renderAll(); } }, 60 * 1000); /* rebuild only on date rollover */
 </script>
 </body>
 </html>
