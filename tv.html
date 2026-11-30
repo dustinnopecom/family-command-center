@@ -145,20 +145,20 @@
   .today-fs .mq-fill { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; filter:blur(26px) brightness(.5); transform:scale(1.12); }
   .today-fs .mq-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
   @keyframes mqZoom { from { transform:scale(1); } to { transform:scale(1.06); } }
-  .marquee-board { position:absolute; left:33.5%; top:37%; width:34.5%; height:16%; display:flex; z-index:2; }
+  .marquee-board { position:absolute; left:24.5%; top:22.5%; width:51.5%; height:56%; display:flex; z-index:2; }
   .mq-theater { position:absolute; left:35.6%; top:29%; width:34.8%; text-align:center; z-index:2; }
   .mq-theater .name { font-size:3vmin; font-weight:800; letter-spacing:.18em; color:#fff; text-transform:uppercase; text-shadow:0 0 8px #ff2d55, 0 0 24px #ff2d55, 0 2px 10px rgba(0,0,0,.85); animation: mqNeon 2.5s ease-in-out infinite; }
   .mq-theater .sub { font-size:1.8vmin; font-weight:700; letter-spacing:.42em; color:#a5f3fc; text-transform:uppercase; text-shadow:0 0 10px #22d3ee, 0 0 26px #22d3ee, 0 2px 8px rgba(0,0,0,.85); margin-top:.4vmin; }
   @keyframes mqNeon { 0%,100% { opacity:1; } 50% { opacity:.88; } }
   @keyframes mqGlow { 0%,100% { filter:brightness(1); } 50% { filter:brightness(1.08); } }
-  .mq-col { flex:1; min-width:0; padding:0.9vmin 0.7vmin 0.6vmin; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-start; }
-  .mq-col + .mq-col { border-left:2px solid rgba(30,30,40,.35); }
-  .mq-col h3 { margin:0 0 0.6vmin; font-size:2.1vmin; letter-spacing:.14em; color:#991b1b; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-shadow:0 0 .7vmin rgba(255,220,120,.55); }
-  .mq-line { font-size:1.7vmin; line-height:1.3; font-weight:800; letter-spacing:.08em; color:#1e293b; text-transform:uppercase; white-space:normal; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; animation: mqIn .7s both; }
-  .mq-time { font-size:1.45vmin; line-height:1.2; font-weight:800; letter-spacing:.18em; color:#b45309; text-transform:uppercase; white-space:nowrap; overflow:hidden; animation: mqIn .7s both; }
+  .mq-col { flex:1; min-width:0; padding:1.2vmin 1.4vmin 0.8vmin; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-start; }
+  .mq-col + .mq-col { border-left:2px solid rgba(255,255,255,.35); }
+  .mq-col h3 { margin:0 0 1vmin; font-size:2.2vmin; letter-spacing:.14em; color:#075985; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-shadow:0 0 .8vmin rgba(255,255,255,.75); }
+  .mq-line { font-size:2.35vmin; line-height:1.28; font-weight:800; letter-spacing:.06em; color:#082f49; text-transform:uppercase; white-space:normal; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; text-shadow:0 0 .9vmin rgba(255,255,255,.8); animation: mqIn .7s both; }
+  .mq-time { font-size:1.8vmin; line-height:1.2; font-weight:800; letter-spacing:.16em; color:#9a3412; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-shadow:0 0 .8vmin rgba(255,255,255,.75); animation: mqIn .7s both; }
   .mq-line:nth-child(3) { animation-delay:.25s; } .mq-line:nth-child(4) { animation-delay:.5s; } .mq-line:nth-child(5) { animation-delay:.75s; }
   @keyframes mqIn { from { opacity:0; } to { opacity:1; } }
-  .mq-empty { font-size:1.8vmin; font-weight:800; letter-spacing:.12em; color:#1e293b; text-transform:uppercase; line-height:1.35; white-space:normal; text-align:center; }
+  .mq-empty { font-size:2.3vmin; font-weight:800; letter-spacing:.1em; color:#082f49; text-transform:uppercase; line-height:1.35; white-space:normal; text-align:center; text-shadow:0 0 .9vmin rgba(255,255,255,.8); }
   .cd-fs { position:relative; flex:1; min-height:62vmin; border-radius:1.6vmin; overflow:hidden; border:1px solid #262633; background:#05050a; }
   .cd-fs .cd-fill { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; filter:blur(26px) brightness(.5); transform:scale(1.12); }
   .cd-fs .cd-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
@@ -785,10 +785,10 @@ function fitMqBoard(){
   const s = Math.min(vr.width / v.videoWidth, vr.height / v.videoHeight);
   const dw = v.videoWidth * s, dh = v.videoHeight * s;
   const ox = vr.left - sr.left + (vr.width - dw) / 2, oy = vr.top - sr.top + (vr.height - dh) / 2;
-  board.style.left = (ox + dw * 0.34) + 'px';
-  board.style.top = (oy + dh * 0.365) + 'px';
-  board.style.width = (dw * 0.335) + 'px';
-  board.style.height = (dh * 0.175) + 'px';
+  board.style.left = (ox + dw * 0.245) + 'px';
+  board.style.top = (oy + dh * 0.225) + 'px';
+  board.style.width = (dw * 0.515) + 'px';
+  board.style.height = (dh * 0.56) + 'px';
 }
 function fitVideoBox(panel, vSel, boxSel, f){
   const v = panel.querySelector(vSel), box = panel.querySelector(boxSel);
@@ -842,7 +842,7 @@ function mqLines(dateStr){
     if (a.time && b.time) return a.time < b.time ? -1 : 1;
     if (a.time) return -1; if (b.time) return 1; return 0;
   }).slice(0, 2);
-  if (!evs.length) return '<div class="mq-empty">No shows today</div>';
+  if (!evs.length) return '<div class="mq-empty">Nothing planned</div>';
   let out = evs.map(e => '<div class="mq-time">' + esc(e.time ? formatTime(e.time) : 'All day') + '</div><div class="mq-line">' + esc(e.title) + '</div>').join('');
   const total = eventsOn(dateStr).length;
   if (total > 2) out += '<div class="mq-line">+ ' + (total - 2) + ' more</div>';
@@ -876,7 +876,7 @@ function mqVideoFor(){
 function renderTodayPanel(){
   const now = new Date();
   const tom = new Date(now); tom.setDate(tom.getDate() + 1);
-  const mq = mqVideoFor();
+  const mq = { video: 'tv-event-images/panel-today-aquarium-tv-loop.mp4', poster: 'tv-event-images/panel-today-aquarium-poster.webp' };
   return '<div class="today-fs">' +
     '<img class="mq-fill" src="' + mq.poster + '" alt="">' +
     '<video class="mq-bg" autoplay muted loop playsinline preload="metadata" poster="' + mq.poster + '"><source src="' + mq.video + '" type="video/mp4"></video>' +
