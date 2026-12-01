@@ -622,7 +622,8 @@ const WP_AMBIENTS = [
   { video: 'tv-event-images/empty-pond-wolf-feeding-fish-tv-loop.mp4', poster: 'tv-event-images/empty-pond-wolf-feeding-fish-poster.webp' },
   { video: 'tv-event-images/empty-hannah-bed-tv-loop.mp4', poster: 'tv-event-images/empty-hannah-bed-poster.webp' },
   { video: 'tv-event-images/empty-family-yard-picnic-tv-loop.mp4', poster: 'tv-event-images/empty-family-yard-picnic-poster.webp' },
-  { video: 'tv-event-images/empty-dustinnope-logo-tv-loop.mp4', poster: 'tv-event-images/empty-dustinnope-logo-poster.webp', bare: true }
+  { video: 'tv-event-images/empty-dustinnope-logo-tv-loop.mp4', poster: 'tv-event-images/empty-dustinnope-logo-poster.webp', bare: true },
+  { video: 'tv-event-images/empty-dolly-parton-tv-loop.mp4', poster: 'tv-event-images/empty-dolly-parton-poster.webp' }
 ];
 let wpIdx = 0, wpOverview = false, wpTimer = null;
 function renderWeeklyPlannerPanel(){
@@ -684,6 +685,16 @@ function wpPosition(){
   const x = card.offsetLeft - (vp.clientWidth - card.offsetWidth) / 2;
   track.style.transform = 'translateX(' + (-x) + 'px)';
 }
+function wpSyncVideos(){
+  const track = $('wpTrack');
+  if (!track) return;
+  const playIdx = wpOverview ? 0 : wpIdx;
+  for (let k = 0; k < track.children.length; k++){
+    const v = track.children[k].querySelector('video');
+    if (!v) continue;
+    if (k === playIdx){ const pr = v.play(); if (pr) pr.catch(() => {}); } else { v.pause(); }
+  }
+}
 function wpStep(){
   if (paused) return;
   if (wpOverview){ wpOverview = false; wpIdx = 0; }
@@ -695,6 +706,7 @@ function wpStep(){
   const prog = track.closest('.wp-planner') ? track.closest('.wp-planner').querySelector('.wp-progress') : null;
   if (prog) for (let k = 0; k < prog.children.length; k++) prog.children[k].classList.toggle('on', wpOverview || k === wpIdx);
   wpPosition();
+  wpSyncVideos();
 }
 function startWp(){
   stopWp();
@@ -704,6 +716,7 @@ function startWp(){
   track.className = 'wp-track';
   for (let k = 0; k < track.children.length; k++) track.children[k].classList.toggle('active', k === 0);
   wpPosition();
+  wpSyncVideos();
   wpTimer = setInterval(wpStep, 4000);
 }
 function stopWp(){ if (wpTimer){ clearInterval(wpTimer); wpTimer = null; } }
@@ -1328,7 +1341,8 @@ function showPanel(i){
   const vids = host.querySelectorAll('video');
   vids.forEach(v => {
     const inActive = v.closest('.panel') && v.closest('.panel').classList.contains('active');
-    if (inActive){ const pr = v.play(); if (pr) pr.catch(() => {}); } else { v.pause(); }
+    const isCalendar = panelDefs[i] && panelDefs[i].id === 'calendar';
+    if (inActive && !isCalendar){ const pr = v.play(); if (pr) pr.catch(() => {}); } else { v.pause(); }
   });
   if (panelDefs[i] && panelDefs[i].id === 'calendar'){ startWp(); } else { stopWp(); }
   if (panelDefs[i] && panelDefs[i].id === 'countdowns'){ startCountdownAnim(); }
