@@ -622,8 +622,7 @@ const WP_AMBIENTS = [
   { video: 'tv-event-images/empty-pond-wolf-feeding-fish-tv-loop.mp4', poster: 'tv-event-images/empty-pond-wolf-feeding-fish-poster.webp' },
   { video: 'tv-event-images/empty-hannah-bed-tv-loop.mp4', poster: 'tv-event-images/empty-hannah-bed-poster.webp' },
   { video: 'tv-event-images/empty-family-yard-picnic-tv-loop.mp4', poster: 'tv-event-images/empty-family-yard-picnic-poster.webp' },
-  { video: 'tv-event-images/empty-dustinnope-logo-tv-loop.mp4', poster: 'tv-event-images/empty-dustinnope-logo-poster.webp', bare: true },
-  { video: 'tv-event-images/empty-dolly-parton-tv-loop.mp4', poster: 'tv-event-images/empty-dolly-parton-poster.webp' }
+  { video: 'tv-event-images/empty-dustinnope-logo-tv-loop.mp4', poster: 'tv-event-images/empty-dustinnope-logo-poster.webp', bare: true }
 ];
 let wpIdx = 0, wpOverview = false, wpTimer = null;
 function renderWeeklyPlannerPanel(){
@@ -1288,20 +1287,13 @@ function renderPhotoPanel(){
     (caption ? '<div class="photo-cap">' + esc(caption) + '</div>' : '') + '</div>';
 }
 function renderMusicPanel(){
-  const rel = new Date(2027, 0, 1);
-  const now = new Date(); now.setHours(0,0,0,0);
-  const days = Math.round((rel - now) / 86400000);
-  const line = days > 0 ? 'New single — Jan 1, 2027 · ' + days + (days === 1 ? ' day' : ' days') + ' away' : days === 0 ? 'Out today!' : 'Out now!';
   return '<div class="music-fs">' +
-    '<img class="music-fill" src="tv-event-images/panel-music-spotlight-poster.webp" alt="">' +
-    '<video class="music-bg" autoplay muted loop playsinline preload="metadata" poster="tv-event-images/panel-music-spotlight-poster.webp"><source src="tv-event-images/panel-music-spotlight-tv-loop.mp4" type="video/mp4"></video>' +
-    '<div class="music-screen"><div class="music-inner"><div class="music-kicker">Dustinnope</div><div class="music-title">I Was Never Done</div>' +
-    '<div class="music-line">' + line + '</div><div class="music-divider"></div>' +
-    '<div class="music-now">Now streaming: Dustinnope Volume 1</div></div></div></div>';
+    '<img class="music-fill" src="tv-event-images/empty-dolly-parton-poster.webp" alt="">' +
+    '<video class="music-bg" autoplay muted loop playsinline preload="metadata" poster="tv-event-images/empty-dolly-parton-poster.webp"><source src="tv-event-images/empty-dolly-parton-tv-loop.mp4" type="video/mp4"></video></div>';
 }
 function startMusicAnim(){
   const panel = document.querySelector('#panelHost .panel.active');
-  if (!panel) return;
+  if (!panel || !panel.querySelector('.music-screen')) return;
   armFit(panel, '.music-bg', () => { fitVideoBox(panel, '.music-bg', '.music-screen', [0.26, 0.10, 0.585, 0.52]); fitInner(panel, '.music-screen', '.music-inner'); });
 }
 function renderLogoPanel(){
