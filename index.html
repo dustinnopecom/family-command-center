@@ -824,6 +824,35 @@ function schedulePush(){
 }
 function save(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){ console.warn('save failed', key, e); } schedulePush(); }
 
+/* ---- Blank-overwrite guard (added Dec 11, 2026) ----
+   Dec 11 the shared doc came back holding ONLY starter data (3 starter
+   lists, 3 locked countdowns, 4 default tasks, 2 seed notes): the family's
+   real lists and countdowns were gone from the cloud, and every device
+   then synced the blank state down. A device that opens the calendar with
+   empty saved data seeds exactly that starter state, and every save()
+   pushes the whole local state to the cloud — Firestore keeps no history.
+   Guard: never push a starter-only state over cloud data we know had
+   custom content. The "had custom" flag persists in localStorage so it
+   survives reloads. Explicit confirmed deletions of the last custom
+   list/countdown/event set allowStarterPush, so a deliberate clear-out
+   still works. */
+const STARTER_LIST_TITLES = ['Grocery List', 'Packing List', 'Wish List'];
+const SEED_NOTE_TEXTS = ['Welcome to the family command center! Tap × to take a note down.', "Hannah's birthday is Nov 17 — don't forget the cake 🎂"];
+const SEED_TASK_TEXTS = ['Feed the pond fish (GloFish & minnows)', 'Water the Island Blooms hibiscus', 'Take heart medicine — 9:00 AM', "Check the dogs' water bowls"];
+const SEED_EVENT_TITLES = ["👑 Dustin Founder Day — Dustin's Birthday", "🎂 Hannah's Birthday", "🎂 Harley's Birthday", "🎂 Play-Doh's Birthday", "🎂 Cookie-Doh's Birthday", "🎂 Astro-Doh's Birthday", "💕 Dustin & Hannah — Dating Anniversary", "🎂 Alex's Birthday", "💍 Dustin & Hannah's Wedding Day", "🦃 Thanksgiving"];
+function stateHasCustom(st){
+  if ((st.lists || []).some(function(l){ return STARTER_LIST_TITLES.indexOf(l.title) === -1; })) return true;
+  if ((st.countdowns || []).some(function(c){ return !c.locked; })) return true;
+  if ((st.tasks || []).some(function(t){ return SEED_TASK_TEXTS.indexOf(t.text) === -1; })) return true;
+  if ((st.notes || []).some(function(n){ return SEED_NOTE_TEXTS.indexOf(n.text) === -1; })) return true;
+  if ((st.events || []).some(function(e){ return SEED_EVENT_TITLES.indexOf(e.title) === -1; })) return true;
+  return false;
+}
+function localIsStarterOnly(){ return !stateHasCustom({ events: events, tasks: tasks, notes: notes, lists: lists, countdowns: countdowns }); }
+let allowStarterPush = false; /* set only by explicit confirmed deletions */
+function remoteHadCustom(){ try { return localStorage.getItem('fcc_had_custom_v1') === '1'; } catch(e){ return false; } }
+function markRemoteHadCustom(){ try { localStorage.setItem('fcc_had_custom_v1', '1'); } catch(e){} }
+
 let events = load(LS.events, []);
 let tasks  = load(LS.tasks, []);
 let notes  = load(LS.notes, []);
@@ -1012,6 +1041,7 @@ function stateJson(){ return JSON.stringify({ events, tasks, notes, lists, count
 function setSyncStatus(msg){ const el = $('syncStatus'); if (el) el.textContent = msg; }
 function applyRemoteState(s){
   if (!s) return;
+  if (stateHasCustom({ events: s.events || [], tasks: s.tasks || [], notes: s.notes || [], lists: s.lists || [], countdowns: s.countdowns || [] })) markRemoteHadCustom(); /* blank-overwrite guard: remember the cloud had real content */
   const incoming = JSON.stringify({ events: s.events || [], tasks: s.tasks || [], notes: s.notes || [], lists: s.lists || [], countdowns: s.countdowns || [], hurricane: s.hurricane || [], devices: s.devices || {}, caption: s.caption || '' });
   if (incoming === stateJson()) return; /* already in sync — no re-render, no echo write */
   syncApplying = true;
@@ -1048,6 +1078,13 @@ function applyRemoteState(s){
 }
 async function pushState(){
   if (!syncReady || !syncDoc) return;
+  const allow = allowStarterPush; allowStarterPush = false; /* one-shot escape for deliberate clear-outs */
+  if (!allow && remoteHadCustom() && localIsStarterOnly()){
+    console.warn('sync guard: refusing to push starter-only state over cloud data with custom content');
+    setSyncStatus('Synced ✓ — blocked a blank overwrite, your lists are safe');
+    return;
+  }
+  if (stateHasCustom({ events: events, tasks: tasks, notes: notes, lists: lists, countdowns: countdowns })) markRemoteHadCustom();
   const j = stateJson();
   if (j === lastPushedJson) return; /* nothing new to send */
   lastPushedJson = j;
@@ -1067,6 +1104,11 @@ async function pushState(){
         if (!snap.exists){
           /* First device here: push whatever this device already has (seed or local edits) */
           syncReady = true; setSyncStatus('Synced ✓ — changes appear on all family devices');
+          if (remoteHadCustom() && localIsStarterOnly()){
+            console.warn('sync guard: cloud doc is gone but this device knew custom data — not pushing starter state');
+            setSyncStatus('Synced ✓ — cloud copy missing, starter data held back');
+            return;
+          }
           pushState();
           return;
         }
@@ -1483,7 +1525,7 @@ function renderCalInto(grid, titleEl, sepEl, isFs){
         ev.stopPropagation();
         const id = btn.getAttribute('data-eid');
         const e = events.find(x => x.id === id);
-        if (e && confirm('Delete event "' + e.title + '"?')) { events = events.filter(x => x.id !== id); save(LS.events, events); renderCalendar(); }
+        if (e && confirm('Delete event "' + e.title + '"?')) { allowStarterPush = true; /* deliberate deletion: let the push through even if nothing custom is left */ events = events.filter(x => x.id !== id); save(LS.events, events); renderCalendar(); }
       });
     });
     return;
@@ -1641,6 +1683,7 @@ function setListColor(listId, color){
 function delList(listId){
   const l = lists.find(x => x.id === listId); if (!l) return;
   if (confirm('Delete the list "' + l.title + '" and all its items?')){
+    allowStarterPush = true; /* deliberate deletion: let the push through even if nothing custom is left */
     lists = lists.filter(x => x.id !== listId);
     save(LS.lists, lists); renderLists();
   }
@@ -1724,7 +1767,7 @@ function addCountdown(){
   $('cdTitleInput').value = ''; $('cdDateInput').value = '';
   save(LS.countdowns, countdowns); renderCountdowns();
 }
-function delCountdown(id){ countdowns = countdowns.filter(x => x.id !== id); save(LS.countdowns, countdowns); renderCountdowns(); }
+function delCountdown(id){ allowStarterPush = true; /* deliberate deletion: let the push through even if nothing custom is left */ countdowns = countdowns.filter(x => x.id !== id); save(LS.countdowns, countdowns); renderCountdowns(); }
 
 /* ================= HURRICANE SEASON =================
    Live June 1 – Nov 30; dormant the rest of the year (slim bar + peek).
