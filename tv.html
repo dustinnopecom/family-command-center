@@ -684,6 +684,33 @@ function wpPosition(){
   const x = card.offsetLeft - (vp.clientWidth - card.offsetWidth) / 2;
   track.style.transform = 'translateX(' + (-x) + 'px)';
 }
+
+/* ================= VIDEO LIFECYCLE (TV smoothness) =================
+   Only the on-screen panel keeps videos loaded; the next panel preloads;
+   everything else unloads so weak TV browsers hold 1-2 decoders, not 11. */
+function prepVideos(){
+  document.querySelectorAll('#panelHost video').forEach(v => {
+    if (!v.dataset.src){
+      const srcEl = v.querySelector('source');
+      v.dataset.src = v.getAttribute('src') || (srcEl && srcEl.getAttribute('src')) || '';
+    }
+    v.removeAttribute('src');
+    const srcEl = v.querySelector('source');
+    if (srcEl) srcEl.remove();
+    v.preload = 'none';
+  });
+}
+function loadVideo(v, play){
+  if (!v || !v.dataset.src) return;
+  if (v.getAttribute('src') !== v.dataset.src) v.src = v.dataset.src;
+  v.preload = 'auto';
+  if (play){ const pr = v.play(); if (pr) pr.catch(() => {}); }
+}
+function unloadVideo(v){
+  if (!v) return;
+  v.pause();
+  if (v.getAttribute('src')){ v.removeAttribute('src'); v.load(); }
+}
 function wpSyncVideos(){
   const track = $('wpTrack');
   if (!track) return;
@@ -691,7 +718,9 @@ function wpSyncVideos(){
   for (let k = 0; k < track.children.length; k++){
     const v = track.children[k].querySelector('video');
     if (!v) continue;
-    if (k === playIdx){ const pr = v.play(); if (pr) pr.catch(() => {}); } else { v.pause(); }
+    if (k === playIdx) loadVideo(v, true);
+    else if (k === playIdx + 1) loadVideo(v, false);
+    else unloadVideo(v);
   }
 }
 function wpStep(){
@@ -1333,12 +1362,16 @@ function showPanel(i){
   for (let k = 0; k < kids.length; k++) kids[k].className = 'panel' + (k === i ? ' active' : '');
   const dots = $('dots').children;
   for (let k = 0; k < dots.length; k++) dots[k].className = 'd' + (k === i ? ' on' : '');
-  const vids = host.querySelectorAll('video');
-  vids.forEach(v => {
-    const inActive = v.closest('.panel') && v.closest('.panel').classList.contains('active');
-    const isCalendar = panelDefs[i] && panelDefs[i].id === 'calendar';
-    if (inActive && !isCalendar){ const pr = v.play(); if (pr) pr.catch(() => {}); } else { v.pause(); }
-  });
+  const nextIdx = (i + 1) % kids.length;
+  for (let k = 0; k < kids.length; k++){
+    const isCal = panelDefs[k] && panelDefs[k].id === 'calendar';
+    const pv = kids[k].querySelectorAll('video');
+    pv.forEach((v, vi) => {
+      if (k === i){ if (!isCal) loadVideo(v, true); }
+      else if (k === nextIdx){ if (!isCal || vi === 0) loadVideo(v, false); else unloadVideo(v); }
+      else unloadVideo(v);
+    });
+  }
   if (panelDefs[i] && panelDefs[i].id === 'calendar'){ startWp(); } else { stopWp(); }
   if (panelDefs[i] && panelDefs[i].id === 'countdowns'){ startCountdownAnim(); }
   document.querySelector('footer').style.visibility = (panelDefs[i] && panelDefs[i].id === 'news') ? 'hidden' : '';
@@ -1367,6 +1400,7 @@ function renderAll(){
   panelDefs = buildPanels();
   const host = $('panelHost');
   host.innerHTML = panelDefs.map(d => '<section class="panel">' + d.html + '</section>').join('');
+  prepVideos();
   $('dots').innerHTML = panelDefs.map(() => '<div class="d"></div>').join('');
   const keep = panelDefs.findIndex(d => d.id === currentId);
   panelIdx = keep >= 0 ? keep : 0;
@@ -1401,6 +1435,7 @@ setInterval(() => {
 }, 60 * 1000);
 
 /* ================= INIT ================= */
+if ('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 renderAll();
 renderTicker();
 loadWeather(); loadNews(); tickClock();
