@@ -32,6 +32,9 @@
   #panelHost { flex:1; position:relative; margin:1.4vmin 3vmin 0; min-height:0; }
   .panel { position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity 1.2s ease; display:flex; flex-direction:column; }
   .panel.active { opacity:1; pointer-events:auto; }
+  /* Smoothness: hidden panels are opacity:0 but still laid out, so pause
+     their animations instead of compositing them off-screen. */
+  .panel:not(.active), .panel:not(.active) * { animation-play-state:paused !important; }
   .panel-title { font-size:3.4vmin; font-weight:800; letter-spacing:.06em; margin-bottom:1.6vmin; }
   .panel-title .accent { color:#25d0e8; }
 
@@ -272,6 +275,9 @@
   /* Photo */
   .photo-wrap { position:relative; flex:1; min-height:0; border-radius:1.6vmin; overflow:hidden; background:#14141d; }
   .photo-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; filter:blur(28px) brightness(.5); transform:scale(1.15); animation:photoBgDrift 25s ease-in-out infinite alternate; }
+  /* Default photo bg is pre-blurred/darkened in the asset itself, so the TV
+     does no live full-screen blur. Custom photos keep the CSS filter above. */
+  .photo-bg.baked { filter:none; }
   .photo-fg { position:relative; width:100%; height:100%; object-fit:contain; display:block; animation:photoZoom 25s ease-in-out infinite alternate; }
   @keyframes photoZoom { from { transform:scale(.96); } to { transform:scale(1); } }
   @keyframes photoBgDrift { from { transform:scale(1.15) translateX(-1.5%); } to { transform:scale(1.22) translateX(1.5%); } }
@@ -697,6 +703,11 @@ function prepVideos(){
     v.removeAttribute('src');
     const srcEl = v.querySelector('source');
     if (srcEl) srcEl.remove();
+    /* Strip autoplay: a preloaded (next-panel) video must buffer paused,
+       not decode/play hidden. loadVideo(v, true) plays the active one. */
+    v.removeAttribute('autoplay');
+    v.autoplay = false;
+    v.pause();
     v.preload = 'none';
   });
 }
@@ -705,6 +716,7 @@ function loadVideo(v, play){
   if (v.getAttribute('src') !== v.dataset.src) v.src = v.dataset.src;
   v.preload = 'auto';
   if (play){ const pr = v.play(); if (pr) pr.catch(() => {}); }
+  else v.pause(); /* preload only: buffer without decoding/playing hidden */
 }
 function unloadVideo(v){
   if (!v) return;
@@ -1310,7 +1322,7 @@ function renderPhotoPanel(){
   try { src = localStorage.getItem('fcc_photo_v1') || src; } catch(e){}
   src = PREVIEW_IMAGES['family-photo.jpg'] && src === 'family-photo.jpg' ? PREVIEW_IMAGES['family-photo.jpg'] : src;
   if (src === 'family-photo.jpg'){
-    return '<div class="photo-wrap"><img class="photo-bg" src="tv-event-images/family-photo-poster.webp" alt="">' +
+    return '<div class="photo-wrap"><img class="photo-bg baked" src="tv-event-images/family-photo-poster-blur.webp" alt="">' +
       '<video class="photo-fg" autoplay muted loop playsinline preload="metadata" poster="tv-event-images/family-photo-poster.webp"><source src="tv-event-images/family-photo-tv-loop.mp4" type="video/mp4"></video>' +
       (caption ? '<div class="photo-cap">' + esc(caption) + '</div>' : '') + '</div>';
   }
@@ -1373,8 +1385,13 @@ function showPanel(i){
     });
   }
   if (panelDefs[i] && panelDefs[i].id === 'calendar'){ startWp(); } else { stopWp(); }
+  /* Smoothness: swap timers only run while their panel is on screen. */
+  if (!(panelDefs[i] && panelDefs[i].id === 'weather') && wxSwapTimer){ clearInterval(wxSwapTimer); wxSwapTimer = null; }
+  if (!(panelDefs[i] && panelDefs[i].id === 'news') && newsSwapTimer){ clearInterval(newsSwapTimer); newsSwapTimer = null; }
   if (panelDefs[i] && panelDefs[i].id === 'countdowns'){ startCountdownAnim(); }
-  document.querySelector('footer').style.visibility = (panelDefs[i] && panelDefs[i].id === 'news') ? 'hidden' : '';
+  const onNews = !!(panelDefs[i] && panelDefs[i].id === 'news');
+  document.querySelector('footer').style.visibility = onNews ? 'hidden' : '';
+  $('tickerTrack').style.animationPlayState = onNews ? 'paused' : 'running';
   if (panelDefs[i] && panelDefs[i].id === 'news'){ startNewsAnim(); }
   if (panelDefs[i] && panelDefs[i].id === 'weather'){ startWeatherAnim(); }
   if (panelDefs[i] && panelDefs[i].id === 'today'){ startTodayAnim(); }
@@ -1395,7 +1412,39 @@ function restartTimer(){
     panelTimer = setInterval(() => nextPanel(1), secs * 1000);
   }
 }
+/* Smoothness: renderAll used to rebuild every panel/video on each Firestore
+   snapshot and each 15-min weather/news refresh, restarting the on-screen
+   video even when nothing displayed had changed. Now bursts are coalesced
+   (400ms debounce) and a rebuild is skipped entirely when the displayed
+   data signature is unchanged. Real changes still render ~instantly. */
+let lastRenderSig = null, renderDebounceTimer = null;
+function renderSignature(){
+  const wx = (weatherData || []).map(r => {
+    const c = r.j.current, d = r.j.daily;
+    return [r.p.name, Math.round(c.temperature_2m), c.relative_humidity_2m,
+      Math.round(c.wind_speed_10m), c.weather_code, c.is_day,
+      d.time, d.weather_code, d.temperature_2m_max, d.temperature_2m_min];
+  });
+  let photo = '';
+  try { photo = localStorage.getItem('fcc_photo_v1') || ''; } catch(e){}
+  try {
+    return JSON.stringify([todayStr(), events, tasks, notes, countdowns,
+      caption, wx, headlines, alerts, photo]);
+  } catch(e){ return null; }
+}
 function renderAll(){
+  if (lastRenderSig !== null){
+    if (renderDebounceTimer) clearTimeout(renderDebounceTimer);
+    renderDebounceTimer = setTimeout(doRenderAll, 400);
+    return;
+  }
+  doRenderAll();
+}
+function doRenderAll(){
+  renderDebounceTimer = null;
+  const sig = renderSignature();
+  if (sig !== null && sig === lastRenderSig && $('panelHost').children.length) return;
+  lastRenderSig = sig;
   const currentId = panelDefs[panelIdx] ? panelDefs[panelIdx].id : null;
   panelDefs = buildPanels();
   const host = $('panelHost');
