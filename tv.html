@@ -630,6 +630,43 @@ const WP_AMBIENTS = [
   { video: 'tv-event-images/empty-family-yard-picnic-tv-loop.mp4', poster: 'tv-event-images/empty-family-yard-picnic-poster.webp' },
   { video: 'tv-event-images/empty-dustinnope-logo-tv-loop.mp4', poster: 'tv-event-images/empty-dustinnope-logo-poster.webp', bare: true }
 ];
+/* Major holidays show their holiday background even with nothing planned
+   that day (Dustin, 2026-12-23). Christmas uses the family-couch Christmas
+   loop once generated; until then the house-lights loop is the fallback. */
+function easterSunday(year){
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+function nthWeekday(year, month, weekday, n){
+  const d = new Date(year, month, 1);
+  d.setDate(1 + ((weekday - d.getDay() + 7) % 7) + (n - 1) * 7);
+  return d;
+}
+function holidayBackgroundFor(date){
+  const y = date.getFullYear(), mo = date.getMonth(), da = date.getDate();
+  const same = (d) => d.getFullYear() === y && d.getMonth() === mo && d.getDate() === da;
+  const easter = easterSunday(y);
+  const mardiGras = new Date(easter); mardiGras.setDate(mardiGras.getDate() - 47);
+  const H = (label, video, poster, fbVideo, fbPoster) => ({ label, video: 'tv-event-images/' + video, poster: 'tv-event-images/' + poster, fallback: fbVideo ? 'tv-event-images/' + fbVideo : null, fallbackPoster: fbPoster ? 'tv-event-images/' + fbPoster : null });
+  if (mo === 0 && da === 1) return H('🎆 Happy New Year!', 'newyears-pond-fireworks-tv-loop.mp4', 'newyears-pond-fireworks-poster.webp');
+  if (same(mardiGras)) return H('🎭 Happy Mardi Gras!', 'holiday-mardi-gras-couch-loop.mp4', 'holiday-mardi-gras-couch-poster.webp', 'party-crawfish-tv-loop.mp4', 'party-crawfish-poster.webp');
+  if (mo === 1 && da === 14) return H('💘 Happy Valentine\'s Day!', 'valentines-cupid-dogs-tv-loop.mp4', 'valentines-cupid-dogs-poster.webp');
+  if (same(easter)) return H('🐣 Happy Easter!', 'holiday-easter-couch-loop.mp4', 'holiday-easter-couch-poster.webp', 'empty-family-couch-sleeping-tv-loop.mp4', 'empty-family-couch-sleeping-poster.webp');
+  if (same(nthWeekday(y, 4, 0, 2))) return H('💐 Happy Mother\'s Day!', 'mothers-day-breakfast-bed-tv-loop.mp4', 'mothers-day-breakfast-bed-poster.webp');
+  if (same(nthWeekday(y, 5, 0, 3))) return H('🎣 Happy Father\'s Day!', 'fathers-day-grilling-tv-loop.mp4', 'fathers-day-grilling-poster.webp');
+  if (mo === 6 && da === 4) return H('🎆 Happy 4th of July!', 'fourth-july-house-fireworks-tv-loop.mp4', 'fourth-july-house-fireworks-poster.webp');
+  if (mo === 9 && da === 31) return H('🎃 Happy Halloween!', 'halloween-house-porch-tv-loop.mp4', 'halloween-house-porch-poster.webp');
+  if (same(nthWeekday(y, 10, 4, 4))) return H('🦃 Happy Thanksgiving!', 'thanksgiving-animated-tv-loop.mp4', 'thanksgiving-animated-poster.webp');
+  if (mo === 11 && da === 25) return H('🎄 Merry Christmas!', 'holiday-christmas-couch-loop.mp4', 'holiday-christmas-couch-poster.webp', 'christmas-house-lights-tv-loop.mp4', 'christmas-house-lights-poster.webp');
+  if (mo === 11 && da === 31) return H('🎆 Happy New Year\'s Eve!', 'newyears-pond-fireworks-tv-loop.mp4', 'newyears-pond-fireworks-poster.webp');
+  return null;
+}
 let wpIdx = 0, wpOverview = false, wpTimer = null;
 function renderWeeklyPlannerPanel(){
   const now = new Date();
@@ -663,10 +700,11 @@ function renderWeeklyPlannerPanel(){
         (i === 0 ? '<span class="wp-today">TODAY</span>' : '') +
         '<div class="what">' + esc(first.title) + '</div><div class="when">' + esc(mem.label) + more + '</div></div>';
     } else {
-      const amb = WP_AMBIENTS[Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000) % WP_AMBIENTS.length];
-      body = '<video autoplay muted loop playsinline preload="none" poster="' + amb.poster + '" src="' + amb.video + '"></video>' + (amb.bare ? '' : '<div class="wp-cshade"></div>') +
+      const hol = holidayBackgroundFor(d);
+      const amb = hol || WP_AMBIENTS[Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000) % WP_AMBIENTS.length];
+      body = '<video autoplay muted loop playsinline preload="none" poster="' + amb.poster + '" src="' + amb.video + '"' + (amb.fallback ? ' data-fallback="' + amb.fallback + '" data-fallback-poster="' + amb.fallbackPoster + '"' : '') + '></video>' + (amb.bare ? '' : '<div class="wp-cshade"></div>') +
         (i === 0 ? '<span class="wp-today">TODAY</span>' : '') +
-        (amb.bare ? '' : '<div class="wp-cevt"><div class="what">Nothing\'s planned</div></div>');
+        (amb.bare ? '' : '<div class="wp-cevt"><div class="what">' + (hol ? hol.label : 'Nothing\'s planned') + '</div></div>');
     }
     cards += '<div class="wp-card' + (i === wpIdx && !wpOverview ? ' active' : '') + '">' +
       '<div class="wp-chead" style="background:' + WP_HEAD_COLORS[i] + '">' + esc(head) + '</div>' +
@@ -713,6 +751,17 @@ function prepVideos(){
 }
 function loadVideo(v, play){
   if (!v || !v.dataset.src) return;
+  if (v.dataset.fallback && !v._fbArmed){
+    v._fbArmed = true;
+    v.addEventListener('error', () => {
+      if (v.dataset.src !== v.dataset.fallback){
+        v.dataset.src = v.dataset.fallback;
+        if (v.dataset.fallbackPoster) v.poster = v.dataset.fallbackPoster;
+        v.src = v.dataset.src; v.load();
+        const pr = v.play(); if (pr) pr.catch(() => {});
+      }
+    }, true);
+  }
   if (v.getAttribute('src') !== v.dataset.src) v.src = v.dataset.src;
   v.preload = 'auto';
   if (play){ const pr = v.play(); if (pr) pr.catch(() => {}); }
@@ -930,10 +979,12 @@ function mqVideoFor(){
 function renderTodayPanel(){
   const now = new Date();
   const tom = new Date(now); tom.setDate(tom.getDate() + 1);
-  const mq = { video: 'tv-event-images/panel-today-aquarium-tv-loop.mp4', poster: 'tv-event-images/panel-today-aquarium-poster.webp' };
+  /* Major-holiday background shows the holiday even with nothing planned. */
+  const mq = holidayBackgroundFor(now)
+    || { video: 'tv-event-images/panel-today-aquarium-tv-loop.mp4', poster: 'tv-event-images/panel-today-aquarium-poster.webp' };
   return '<div class="today-fs">' +
-    '<img class="mq-fill" src="' + mq.poster + '" alt="">' +
-    '<video class="mq-bg" autoplay muted loop playsinline preload="metadata" poster="' + mq.poster + '"><source src="' + mq.video + '" type="video/mp4"></video>' +
+    '<img class="mq-fill" src="' + mq.poster + '" alt=""' + (mq.fallbackPoster ? ' onerror="this.onerror=null;this.src=\'' + mq.fallbackPoster + '\'"' : '') + '>' +
+    '<video class="mq-bg" autoplay muted loop playsinline preload="metadata" poster="' + mq.poster + '"' + (mq.fallback ? ' data-fallback="' + mq.fallback + '" data-fallback-poster="' + mq.fallbackPoster + '"' : '') + '><source src="' + mq.video + '" type="video/mp4"></video>' +
     '<div class="marquee-board">' +
       '<div class="mq-col"><h3>' + DAYS[now.getDay()].slice(0,3) + ' • ' + (now.getMonth()+1) + '/' + now.getDate() + '</h3>' + mqLines(todayStr()) + '</div>' +
       '<div class="mq-col"><h3>' + DAYS[tom.getDay()].slice(0,3) + ' • ' + (tom.getMonth()+1) + '/' + tom.getDate() + '</h3>' + mqLines(dstr(tom)) + '</div>' +
